@@ -1,5 +1,3 @@
-
-import React from 'react';
 import { Head, Link, useForm } from '@inertiajs/react';
 
 export default function Login() {

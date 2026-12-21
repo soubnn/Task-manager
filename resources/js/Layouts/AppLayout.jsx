@@ -1,5 +1,3 @@
-
-import React from 'react';
 import { Link, router, usePage } from '@inertiajs/react';
 
 export default function AppLayout({ children }) {

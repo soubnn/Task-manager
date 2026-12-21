@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Models\Task;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 
@@ -12,10 +13,7 @@ class StoreTaskRequest extends FormRequest
      */
     public function authorize(): bool
     {
-        $project = $this->route('project');
-
-        return $this->user()->can('view', $project)
-            && $this->user()->can('create', \App\Models\Task::class);
+        return $this->user()->can('create', [Task::class, $this->route('project')]);
     }
 
     /**

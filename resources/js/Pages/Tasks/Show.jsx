@@ -1,7 +1,11 @@
-
-import React from 'react';
 import { Head, Link, router, usePage } from '@inertiajs/react';
 import AppLayout from '@/Layouts/AppLayout';
+import {
+    PRIORITY_BADGE_CLASSES,
+    STATUS_BADGE_CLASSES,
+    formatPriority,
+    formatStatus,
+} from '@/utils/taskLabels';
 
 export default function Show({ task, canEdit, canChangeStatus }) {
     const { errors } = usePage().props;
@@ -30,7 +34,12 @@ export default function Show({ task, canEdit, canChangeStatus }) {
                 <div className="bg-white p-6 rounded-xl shadow mt-6 space-y-3">
                     <p><strong>Project:</strong> {task.project.name}</p>
                     <p><strong>Assignee:</strong> {task.assignee?.name || 'Unassigned'}</p>
-                    <p><strong>Priority:</strong> {task.priority}</p>
+                    <p>
+                        <strong>Priority:</strong>{' '}
+                        <span className={`inline-block px-2.5 py-1 rounded-full text-xs font-medium ${PRIORITY_BADGE_CLASSES[task.priority] ?? 'bg-gray-100 text-gray-800'}`}>
+                            {formatPriority(task.priority)}
+                        </span>
+                    </p>
                     <p><strong>Due date:</strong> {task.due_date || '-'}</p>
 
                     <div>
@@ -61,7 +70,9 @@ export default function Show({ task, canEdit, canChangeStatus }) {
                                 <option value="done">Done</option>
                             </select>
                         ) : (
-                            <span className="ml-3">{task.status}</span>
+                            <span className={`inline-block ml-3 px-2.5 py-1 rounded-full text-xs font-medium ${STATUS_BADGE_CLASSES[task.status] ?? 'bg-gray-100 text-gray-800'}`}>
+                                {formatStatus(task.status)}
+                            </span>
                         )}
 
                         {errors?.status && (

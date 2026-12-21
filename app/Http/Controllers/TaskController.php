@@ -49,7 +49,7 @@ class TaskController extends Controller
      */
     public function create(Project $project)
     {
-        Gate::authorize('view', $project);
+        Gate::authorize('create', [Task::class, $project]);
 
         return Inertia::render('Tasks/Create', [
             'project' => $project,

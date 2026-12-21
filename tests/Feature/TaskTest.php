@@ -179,4 +179,28 @@ class TaskTest extends TestCase
         $task->refresh();
         $this->assertEquals([$tagB->id], $task->tags->pluck('id')->all());
     }
+
+    public function test_non_owner_cannot_create_task_for_project(): void
+    {
+        $owner = User::factory()->create();
+        $other = User::factory()->create();
+        $project = Project::factory()->create(['user_id' => $owner->id]);
+
+        $this->actingAs($other)
+            ->get("/projects/{$project->id}/tasks/create")
+            ->assertForbidden();
+
+        $this->actingAs($other)
+            ->post("/projects/{$project->id}/tasks", [
+                'title' => 'Unauthorized task',
+                'status' => 'todo',
+                'priority' => 'medium',
+            ])
+            ->assertForbidden();
+
+        $this->assertDatabaseMissing('tasks', [
+            'project_id' => $project->id,
+            'title' => 'Unauthorized task',
+        ]);
+    }
 }

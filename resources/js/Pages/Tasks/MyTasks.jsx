@@ -1,15 +1,69 @@
-import React from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Head, Link, router } from '@inertiajs/react';
 import AppLayout from '@/Layouts/AppLayout';
+import Pagination from '@/Components/Pagination';
+import {
+    PRIORITY_BADGE_CLASSES,
+    STATUS_BADGE_CLASSES,
+    STATUS_LABELS,
+    formatPriority,
+} from '@/utils/taskLabels';
 
 export default function MyTasks({ tasks, filters }) {
+    const [search, setSearch] = useState(filters.search || '');
+    const searchTimeoutRef = useRef(null);
+    const filtersRef = useRef(filters);
+    filtersRef.current = filters;
+
+    useEffect(() => {
+        setSearch(filters.search || '');
+    }, [filters.search]);
+
+    useEffect(() => {
+        function updateStatus(taskId, status) {
+        router.patch(`/tasks/${taskId}/status`, {
+            status,
+        }, {
+            preserveScroll: true,
+        });
+    }
+
+    return () => clearTimeout(searchTimeoutRef.current);
+    }, []);
+
     function filter(field, value) {
+        clearTimeout(searchTimeoutRef.current);
         router.get('/my-tasks', {
             ...filters,
+            search,
             [field]: value,
         }, {
             preserveState: true,
             replace: true,
+        });
+    }
+
+    function handleSearchChange(e) {
+        const value = e.target.value;
+        setSearch(value);
+
+        clearTimeout(searchTimeoutRef.current);
+        searchTimeoutRef.current = setTimeout(() => {
+            router.get('/my-tasks', {
+                ...filtersRef.current,
+                search: value,
+            }, {
+                preserveState: true,
+                replace: true,
+            });
+        }, 300);
+    }
+
+    function updateStatus(taskId, status) {
+        router.patch(`/tasks/${taskId}/status`, {
+            status,
+        }, {
+            preserveScroll: true,
         });
     }
 
@@ -23,8 +77,8 @@ export default function MyTasks({ tasks, filters }) {
                 <div className="flex flex-wrap gap-3 mb-6">
                     <input
                         placeholder="Search task title..."
-                        defaultValue={filters.search || ''}
-                        onChange={e => filter('search', e.target.value)}
+                        value={search}
+                        onChange={handleSearchChange}
                         className="border p-3 rounded bg-white"
                     />
 
@@ -79,8 +133,25 @@ export default function MyTasks({ tasks, filters }) {
                                         </Link>
                                     </td>
                                     <td className="p-4">{task.project.name}</td>
-                                    <td className="p-4">{task.status}</td>
-                                    <td className="p-4">{task.priority}</td>
+                                    <td className="p-4">
+                                        <select
+                                            aria-label={`Status for ${task.title}`}
+                                            value={task.status}
+                                            onChange={e => updateStatus(task.id, e.target.value)}
+                                            className={`border rounded px-2.5 py-1.5 text-sm font-medium ${STATUS_BADGE_CLASSES[task.status] ?? 'bg-white text-gray-800'}`}
+                                        >
+                                            {Object.entries(STATUS_LABELS).map(([value, label]) => (
+                                                <option key={value} value={value} className="bg-white text-gray-900">
+                                                    {label}
+                                                </option>
+                                            ))}
+                                        </select>
+                                    </td>
+                                    <td className="p-4">
+                                        <span className={`inline-block px-2.5 py-1 rounded-full text-xs font-medium ${PRIORITY_BADGE_CLASSES[task.priority] ?? 'bg-gray-100 text-gray-800'}`}>
+                                            {formatPriority(task.priority)}
+                                        </span>
+                                    </td>
                                     <td className="p-4">{task.due_date || '-'}</td>
                                 </tr>
                             ))}
@@ -88,19 +159,7 @@ export default function MyTasks({ tasks, filters }) {
                     </table>
                 </div>
 
-                <div className="flex flex-wrap gap-2 mt-6">
-                    {tasks.links.map((link, i) => (
-                        <button
-                            key={i}
-                            disabled={!link.url}
-                            onClick={() => router.visit(link.url)}
-                            className={`border rounded px-3 py-2 text-sm ${
-                                link.active ? 'bg-blue-600 text-white border-blue-600' : 'bg-white'
-                            } ${!link.url ? 'opacity-50 cursor-not-allowed' : ''}`}
-                            dangerouslySetInnerHTML={{ __html: link.label }}
-                        />
-                    ))}
-                </div>
+                <Pagination links={tasks.links} />
             </div>
         </AppLayout>
     );

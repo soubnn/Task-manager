@@ -1,6 +1,12 @@
-import React from 'react';
 import { Head, Link, router } from '@inertiajs/react';
 import AppLayout from '@/Layouts/AppLayout';
+import Pagination from '@/Components/Pagination';
+import {
+    PRIORITY_BADGE_CLASSES,
+    STATUS_BADGE_CLASSES,
+    formatPriority,
+    formatStatus,
+} from '@/utils/taskLabels';
 
 export default function Show({ project, tasks, filters }) {
     function filter(status) {
@@ -46,7 +52,7 @@ export default function Show({ project, tasks, filters }) {
                             className={`border px-4 py-2 rounded ${
                                 activeStatus === status ? 'bg-blue-100 border-blue-400' : 'bg-white'
                             }`}>
-                            {status || 'All'}
+                            {status ? formatStatus(status) : 'All'}
                         </button>
                     ))}
                 </div>
@@ -80,8 +86,16 @@ export default function Show({ project, tasks, filters }) {
                                         </Link>
                                     </td>
                                     <td className="p-4">{task.assignee?.name || '-'}</td>
-                                    <td className="p-4">{task.status}</td>
-                                    <td className="p-4">{task.priority}</td>
+                                    <td className="p-4">
+                                        <span className={`inline-block px-2.5 py-1 rounded-full text-xs font-medium ${STATUS_BADGE_CLASSES[task.status] ?? 'bg-gray-100 text-gray-800'}`}>
+                                            {formatStatus(task.status)}
+                                        </span>
+                                    </td>
+                                    <td className="p-4">
+                                        <span className={`inline-block px-2.5 py-1 rounded-full text-xs font-medium ${PRIORITY_BADGE_CLASSES[task.priority] ?? 'bg-gray-100 text-gray-800'}`}>
+                                            {formatPriority(task.priority)}
+                                        </span>
+                                    </td>
                                     <td className="p-4">
                                         <Link href={`/tasks/${task.id}`} className="text-blue-600 hover:underline">
                                             View
@@ -93,19 +107,7 @@ export default function Show({ project, tasks, filters }) {
                     </table>
                 </div>
 
-                <div className="flex flex-wrap gap-2 mt-6">
-                    {tasks.links.map((link, i) => (
-                        <button
-                            key={i}
-                            disabled={!link.url}
-                            onClick={() => router.visit(link.url)}
-                            className={`border rounded px-3 py-2 text-sm ${
-                                link.active ? 'bg-blue-600 text-white border-blue-600' : 'bg-white'
-                            } ${!link.url ? 'opacity-50 cursor-not-allowed' : ''}`}
-                            dangerouslySetInnerHTML={{ __html: link.label }}
-                        />
-                    ))}
-                </div>
+                <Pagination links={tasks.links} />
             </div>
         </AppLayout>
     );

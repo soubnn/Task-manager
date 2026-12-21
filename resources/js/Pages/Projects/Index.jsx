@@ -1,7 +1,6 @@
-
-import React from 'react';
 import { Head, Link, router } from '@inertiajs/react';
 import AppLayout from '@/Layouts/AppLayout';
+import Pagination from '@/Components/Pagination';
 
 export default function Index({ projects }) {
     function removeProject(id) {
@@ -78,19 +77,7 @@ export default function Index({ projects }) {
                     </table>
                 </div>
 
-                <div className="flex flex-wrap gap-2 mt-6">
-                    {projects.links.map((link, i) => (
-                        <button
-                            key={i}
-                            disabled={!link.url}
-                            onClick={() => router.visit(link.url)}
-                            className={`border rounded px-3 py-2 text-sm ${
-                                link.active ? 'bg-blue-600 text-white border-blue-600' : 'bg-white'
-                            } ${!link.url ? 'opacity-50 cursor-not-allowed' : ''}`}
-                            dangerouslySetInnerHTML={{ __html: link.label }}
-                        />
-                    ))}
-                </div>
+                <Pagination links={projects.links} />
             </div>
         </AppLayout>
     );
